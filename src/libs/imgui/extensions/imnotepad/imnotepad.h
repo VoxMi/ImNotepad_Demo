@@ -60,6 +60,10 @@ struct ImNotepadSettings
     bool            RenderTrailingWhitespaces   = true;
     bool            ShowTokenAndScopesInspector = true;
     bool            ScrollBeyondLastLine        = true;
+    bool            RenderCursorTrail           = true;
+    float           CursorTrailSpeed            = 10.0f; // Animation speed
+    float           CursorTrailAlpha            = 0.75f; // Trail transparency
+    float           CursorTrailTaper            = 0.0f;  // Tail compression (0.0 = no taper, 1.0 = full taper to a point)
 };
 
 //-----------------------------------------------------------------------------

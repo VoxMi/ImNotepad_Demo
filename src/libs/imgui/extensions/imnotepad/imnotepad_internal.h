@@ -92,9 +92,14 @@ struct ImNotepadTextCursor
 
     ImNotepadLine   CurrentLine;
     ImVec2          BlinkingPos;
+    ImVec2          PrevBlinkingPos;
     float           ShowTime        = 0.0f;
+    float           TrailTime       = 0.0f;
     bool            Show            = true;
     bool            DisableBlinking = false;
+    bool            RenderTrail     = false;
+
+    void UpdateBlinkingPos(ImVec2 new_pos);
 };
 
 struct ImNotepadMouseState

@@ -453,8 +453,7 @@ void ImNotepadTextFile::SetCursorPosition(size_t line_idx, size_t column_idx, Im
 
     Cursor.ByteIdx = byte_idx;
     Cursor.ColumnIdx = col_idx;
-    Cursor.BlinkingPos.x = char_width_accum;
-    Cursor.BlinkingPos.y = (Cursor.LineIdx - 1) * gn.LineHeight;
+    Cursor.UpdateBlinkingPos(ImVec2(char_width_accum, (Cursor.LineIdx - 1) * gn.LineHeight));
 
     UpdateCursorScrollIntoView(alignment_flags);
 }
@@ -491,8 +490,7 @@ void ImNotepadTextFile::SetCursorPositionByByteIdx(size_t byte_idx)
     }
 
     Cursor.ColumnIdx = col_idx;
-    Cursor.BlinkingPos.x = char_width_accum;
-    Cursor.BlinkingPos.y = (Cursor.LineIdx - 1) * gn.LineHeight;
+    Cursor.UpdateBlinkingPos(ImVec2(char_width_accum, (Cursor.LineIdx - 1) * gn.LineHeight));
 }
 
 void ImNotepadTextFile::UpdateCursorScrollPos()
@@ -1422,6 +1420,18 @@ void ImNotepad::Initialize(ImNotepadContext* ctx)
     }
 }
 
+void ImNotepadTextCursor::UpdateBlinkingPos(ImVec2 new_pos)
+{
+    if(BlinkingPos.x != new_pos.x || BlinkingPos.y != new_pos.y)
+    {
+        PrevBlinkingPos = BlinkingPos;
+        RenderTrail = true;
+        TrailTime = 0.0f;
+    }
+
+    BlinkingPos = new_pos;
+}
+
 /*
  CONTROLS GUIDE
  ==============
@@ -1789,7 +1799,7 @@ void ImNotepad::UpdateMouseInputs(ImNotepadTextFile* file)
         file->Cursor.LineIdx = hover_line;
         file->Cursor.ColumnIdx = col_idx + 1;
         file->Cursor.GoalColumnIdx = col_idx + 1;
-        file->Cursor.BlinkingPos = ImVec2(char_width_accum, (hover_line - 1) * gn.LineHeight);
+        file->Cursor.UpdateBlinkingPos(ImVec2(char_width_accum, (hover_line - 1)* gn.LineHeight));
         file->HasSelectionWord = false;
     }
 
@@ -1807,7 +1817,7 @@ void ImNotepad::UpdateMouseInputs(ImNotepadTextFile* file)
             if(file->SelectionStart < file->SelectionEnd)
                 file->Cursor.GoalColumnIdx = col_idx;
 
-            file->Cursor.BlinkingPos = ImVec2(char_width_accum, (hover_line - 1) * gn.LineHeight);
+            file->Cursor.UpdateBlinkingPos(ImVec2(char_width_accum, (hover_line - 1)* gn.LineHeight));
         }
     }
 
@@ -3287,6 +3297,7 @@ void ImNotepad::RenderScrollbar(ImNotepadTextFile* file, ImGuiAxis axis)
 void ImNotepad::RenderCursor(ImNotepadTextFile* file)
 {
     ImNotepadContext& gn = *GImNotepad;
+    ImNotepadSettings& settings = gn.Settings;
     ImGuiIO& io = ImGui::GetIO();
 
     if(!ImGui::IsWindowFocused())
@@ -3299,6 +3310,69 @@ void ImNotepad::RenderCursor(ImNotepadTextFile* file)
 
     if(!file->ContentBB.Contains(cursor_pos))
         return;
+
+    const float cursor_thickness = 2.0f;
+
+    if(!settings.RenderCursorTrail)
+        file->Cursor.RenderTrail = false;
+
+    if(file->Cursor.RenderTrail && settings.RenderCursorTrail)
+    {
+        // Accumulate time based on DeltaTime to be framerate-independent
+        file->Cursor.TrailTime += io.DeltaTime;
+        const float trail_duration = 1.0f / ImMax(settings.CursorTrailSpeed, 0.1f);
+
+        if(file->Cursor.TrailTime >= trail_duration)
+        {
+            file->Cursor.RenderTrail = false;
+            file->Cursor.TrailTime = 0.0f;
+        }
+        else
+        {
+            float t = file->Cursor.TrailTime / trail_duration;
+            t = t * t * (3.0f - 2.0f * t); // Smoothstep easing for smoother geometry transformation (smooth start and smooth braking)
+
+            ImVec2 prev_cursor_pos(file->ContentBB.Min.x - ImGui::GetScrollX() + file->Cursor.PrevBlinkingPos.x,
+                                   file->ContentBB.Min.y - ImGui::GetScrollY() + file->Cursor.PrevBlinkingPos.y);
+
+            ImVec2 trail_shape[4];
+
+            // Interpolate the tail position from Previous to Current
+            ImVec2 tail_pos = ImLerp(prev_cursor_pos, cursor_pos, t);
+
+            // Check for strictly vertical movement (using < 1.0f to avoid float precision issues)
+            if(ImAbs(cursor_pos.x - prev_cursor_pos.x) < 1.0f)
+            {
+                // Strictly vertical movement: draw a rectangle with parallel edges and minimum width
+                const float half_width = cursor_thickness * 0.5f;
+                const float left_x = cursor_pos.x - half_width;
+                const float right_x = cursor_pos.x + half_width;
+
+                // ImMin/ImMax automatically handle both directions (moving up or moving down)
+                const float top_y = ImMin(cursor_pos.y, tail_pos.y);
+                const float bottom_y = ImMax(cursor_pos.y + gn.LineHeight, tail_pos.y + gn.LineHeight);
+
+                trail_shape[0] = ImVec2(left_x, top_y);
+                trail_shape[1] = ImVec2(left_x, bottom_y);
+                trail_shape[2] = ImVec2(right_x, bottom_y);
+                trail_shape[3] = ImVec2(right_x, top_y);
+            }
+            // Horizontal or diagonal movement: use the standard tapered quad logic
+            else
+            {
+                const float center_y_curr = cursor_pos.y + gn.LineHeight * 0.5f;
+                trail_shape[0] = ImVec2(cursor_pos.x, center_y_curr - gn.LineHeight * 0.5f);
+                trail_shape[1] = ImVec2(cursor_pos.x, center_y_curr + gn.LineHeight * 0.5f);
+
+                const float center_y_tail = tail_pos.y + gn.LineHeight * 0.5f;
+                const float tail_thickness = gn.LineHeight * (1.0f - ImClamp(settings.CursorTrailTaper, 0.0f, 1.0f));
+                trail_shape[2] = ImVec2(tail_pos.x, center_y_tail + tail_thickness * 0.5f);
+                trail_shape[3] = ImVec2(tail_pos.x, center_y_tail - tail_thickness * 0.5f);
+            }
+
+            draw_list->AddQuadFilled(trail_shape[0], trail_shape[1], trail_shape[2], trail_shape[3], GetColorU32(ImNotepadCol_TextDefaultFg, settings.CursorTrailAlpha));
+        }
+    }
 
     // Allow blinking on first and last character
     if(file->Cursor.DisableBlinking)
@@ -3316,8 +3390,8 @@ void ImNotepad::RenderCursor(ImNotepadTextFile* file)
         file->Cursor.Show = (file->Cursor.ShowTime <= 0.0f) || ImFmod(file->Cursor.ShowTime, 1.0f) <= 0.50f;
     }
 
-    if(file->Cursor.Show)
-        draw_list->AddLine(cursor_pos, ImVec2(cursor_pos.x, cursor_pos.y + gn.LineHeight), IM_COL32(255, 255, 255, 255), 2.0f);
+    if(file->Cursor.Show && !file->Cursor.RenderTrail)
+        draw_list->AddLine(cursor_pos, ImVec2(cursor_pos.x, cursor_pos.y + gn.LineHeight), GetColorU32(ImNotepadCol_TextDefaultFg), cursor_thickness);
 }
 
 void ImNotepad::RenderFileInfo(ImNotepadTextFile* file)

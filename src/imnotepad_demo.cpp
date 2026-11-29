@@ -382,6 +382,7 @@ static void ImNotepadRenderMenuBar()
             ImNotepadContext& gn = *ImNotepad::GetCurrentContext();
 
             ImGui::Checkbox("Render Cursor Line",           &gn.Settings.RenderCursorLine);
+            ImGui::Checkbox("Animated Cursor Trail",        &gn.Settings.RenderCursorTrail);
             ImGui::Checkbox("Render Whitespaces",           &gn.Settings.RenderWhitespaces);
             ImGui::Checkbox("Render Trailing Whitespaces",  &gn.Settings.RenderTrailingWhitespaces);
             ImGui::Checkbox("Token/Scopes Inspector",       &gn.Settings.ShowTokenAndScopesInspector);
