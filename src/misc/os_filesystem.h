@@ -1,6 +1,7 @@
 #pragma once
 
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 
 #ifdef _WIN32
@@ -46,8 +47,12 @@ typedef struct DIR
     WIN32_FIND_DATAW    find_data;
     dirent              current_entry;
     wchar_t             initial_path[PATH_MAX];
+    int                 is_invalid;
 } DIR;
 #endif
+
+typedef void (*fs_error_function)(int error_code, const char* description);
+void fs_set_error_callback(fs_error_function callback_function);
 
 DIR* fs_opendir(const char* path_name);
 dirent* fs_readdir(DIR* dir);
@@ -69,6 +74,8 @@ int fs_dir_remove_recursive(const char* path_name);
 int fs_dir_rename(const char* old_path_name, const char* new_path_name);
 int fs_dir_copy(const char* src_path_name, const char* dst_path_name);
 int fs_dir_move(const char* src_path_name, const char* dst_path_name);
+
+int fs_link_remove(const char* path_name);
 
 int64_t fs_get_file_mod_time_ns(const char* path_name);
 
