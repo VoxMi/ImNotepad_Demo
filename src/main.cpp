@@ -21,7 +21,7 @@
 
 void glfw_error_callback(int error, const char* description)
 {
-    fprintf(stderr, "GLFW Error %d: %s\n", error, description);
+    fprintf(stderr, "[GLFW] Error %d: %s\n", error, description);
 }
 
 int main(int argc, char* argv[])
@@ -46,10 +46,31 @@ int main(int argc, char* argv[])
         if(!glfwInit())
             return EXIT_FAILURE;
 
-        // GL 3.0 + GLSL 130
+        // Select GL version + let the backend select a GLSL version
+        const char* glsl_version = nullptr;
+#if defined(IMGUI_IMPL_OPENGL_ES2)
+        // GL ES 2.0 + GLSL 100 (WebGL 1.0)
+        glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 2);
+        glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 0);
+        glfwWindowHint(GLFW_CLIENT_API, GLFW_OPENGL_ES_API);
+#elif defined(IMGUI_IMPL_OPENGL_ES3)
+        // GL ES 3.0 + GLSL 300 es (WebGL 2.0)
         glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
         glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 0);
-        glfwWindowHint(GLFW_SAMPLES, 4);
+        glfwWindowHint(GLFW_CLIENT_API, GLFW_OPENGL_ES_API);
+#elif defined(__APPLE__)
+        // GL 3.2 + generally GLSL 150
+        glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
+        glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 2);
+        glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);  // 3.2+ only
+        glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);            // Required on Mac
+#else
+        // GL 3.0 + generally GLSL 130
+        glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
+        glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 0);
+        //glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);  // 3.2+ only
+        //glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);            // 3.0+ only
+#endif
 
         // Create window with graphics context
         window = glfwCreateWindow(window_width, window_height, window_title, NULL, NULL);
@@ -64,12 +85,6 @@ int main(int argc, char* argv[])
 
         glfwMakeContextCurrent(window);
         glfwSwapInterval(vsync_enable);
-
-        if(glewInit() != GLEW_OK)
-            return EXIT_FAILURE;
-
-        glEnable(GL_MULTISAMPLE);
-        glEnable(GL_LINE_SMOOTH);
 
         // Global deth setting
         glEnable(GL_DEPTH_TEST);
@@ -91,7 +106,7 @@ int main(int argc, char* argv[])
         io.Fonts->AddFontFromFileTTF(IM_NOTEPAD_FONTS_DIR "DejaVuSansMNerdFont-Regular.ttf", 16.0f);
 
         ImFileTree::CreateContext();
-        ImFileTree::AddRootPath("../../src/libs/imgui", false); // Set the workspace root directory
+        ImFileTree::AddRootPath("../../src/libs/imgui", true); // Set the workspace root directory
 
         ImNotepad::CreateContext();
         // Load a custom font for text rendering. The font must be strictly MONOSPACED!

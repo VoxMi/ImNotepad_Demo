@@ -17,7 +17,7 @@ static void ImNotepadNewFile(const char* file_name = nullptr)
     {
         static int untitled_count = 1;
         char buf[32];
-        sprintf_s(buf, "Untitled-%d", untitled_count++);
+        snprintf(buf, sizeof(buf), "Untitled-%d", untitled_count++);
         file_name = buf;
     }
 
