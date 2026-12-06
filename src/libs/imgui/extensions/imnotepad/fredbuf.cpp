@@ -28,6 +28,16 @@
 
 #include "fredbuf.h"
 
+#if defined(_MSVC_LANG)
+#if _MSVC_LANG < 201703L
+#error "This code requires C++17 or later. Please use /std:c++17 or higher."
+#endif
+#elif defined(__cplusplus)
+#if __cplusplus < 201703L
+#error "This code requires C++17 or later. Please use -std=c++17 or higher."
+#endif
+#endif
+
 namespace FredBuf
 {
     //-----------------------------------------------------------------------------

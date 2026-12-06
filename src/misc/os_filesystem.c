@@ -8,15 +8,16 @@
 
 #ifdef _WIN32
 #include <direct.h>
-#else
-#include <dirent.h>
-#include <fcntl.h>
 #include <limits.h>
+#else
+#include <fcntl.h>
+#include <linux/limits.h>
 #include <sys/stat.h>
 #include <unistd.h>
 #endif
 
 #include <errno.h>
+#include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h> // malloc/free
 #include <string.h> // strcmp/strlen/memcpy
@@ -156,7 +157,7 @@ on_error:
 #endif
 }
 
-dirent* fs_readdir(DIR* dir)
+struct dirent* fs_readdir(DIR* dir)
 {
     if(dir == NULL)
         return NULL;
@@ -514,7 +515,7 @@ int fs_dir_remove_recursive(const char* path_name)
 
     errno = 0;
     int result = 0;
-    dirent* ent = NULL;
+    struct dirent* ent = NULL;
     while((ent = fs_readdir(dir)) != NULL)
     {
         if(strcmp(ent->d_name, ".") == 0 || strcmp(ent->d_name, "..") == 0)
@@ -667,7 +668,7 @@ int fs_dir_copy(const char* src_path_name, const char* dst_path_name)
 
     errno = 0;
     int result = 0;
-    dirent* ent = NULL;
+    struct dirent* ent = NULL;
     while((ent = fs_readdir(dir)) != NULL)
     {
         if(strcmp(ent->d_name, ".") == 0 || strcmp(ent->d_name, "..") == 0)

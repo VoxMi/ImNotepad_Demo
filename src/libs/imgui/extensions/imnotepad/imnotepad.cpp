@@ -12,6 +12,7 @@
 #include "misc/os_filesystem.h"
 #include "misc/path_utils.h"
 
+#include <ctype.h>
 #include <sys/stat.h>
 
 #if !defined(IMGUI_USE_WCHAR32)

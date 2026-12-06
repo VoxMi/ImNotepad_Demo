@@ -27,6 +27,8 @@
 #define S_ISREG(mode)   ((mode & _S_IFMT) == _S_IFREG)
 #define S_ISLNK(mode)   ((mode & _S_IFMT) == _S_IFLNK)
 #else
+#include <dirent.h>
+
 #define DIR_SEPARATOR   "/"
 #endif
 
@@ -55,7 +57,7 @@ typedef void (*fs_error_function)(int error_code, const char* description);
 void fs_set_error_callback(fs_error_function callback_function);
 
 DIR* fs_opendir(const char* path_name);
-dirent* fs_readdir(DIR* dir);
+struct dirent* fs_readdir(DIR* dir);
 int fs_closedir(DIR* dir);
 
 bool fs_path_exists(const char* path_name);

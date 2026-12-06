@@ -1340,7 +1340,7 @@ void ImFileTree::Render(float scan_dir_period)
             {
                 if(fs_path_exists(dst_path))
                 {
-                    char dst_path_name[MAX_PATH];
+                    char dst_path_name[PATH_MAX];
                     const char* src_path_name = gft.ActionQueue.SrcPaths[i].PathName;
 #ifdef _WIN32
                     wchar_t src_path_name_w[PATH_MAX];
@@ -1499,7 +1499,7 @@ void ImFileTree::Render(float scan_dir_period)
     }
 
     ImGui::SetNextWindowSize(ImVec2(ImGui::GetFontSize() * 30.0f, 0.0f), ImGuiCond_Appearing);
-    if(ImGui::BeginPopupModal("DeleteOrMoveItems", NULL, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_AlwaysAutoResize))
+    if(ImGui::BeginPopupModal("DeleteOrMoveItems", nullptr, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_AlwaysAutoResize))
     {
         int action_queue_paths_count = gft.ActionQueue.SrcPaths.size();
         if(!action_queue_paths_count)
