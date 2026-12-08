@@ -106,19 +106,19 @@ int main(int argc, char* argv[])
         io.Fonts->AddFontFromFileTTF(IM_NOTEPAD_FONTS_DIR "DejaVuSansMNerdFont-Regular.ttf", 16.0f);
 
         ImFileTree::CreateContext();
-        ImFileTree::AddRootPath("../../src/libs/imgui", true); // Set the workspace root directory
+        ImFileTree::AddRootPath("../src/libs/imgui", true); // Set the workspace root directory
 
         ImNotepad::CreateContext();
         // Load a custom font for text rendering. The font must be strictly MONOSPACED!
         ImFont* font = io.Fonts->AddFontFromFileTTF(IM_NOTEPAD_FONTS_DIR "SourceCodePro-Medium.ttf", 18.0f);
         ImNotepad::GetStyle().SetFontText(font);
 
-        ImNotepad::TextFileRead("../../src/libs/imgui/LICENSE.txt");
+        ImNotepad::TextFileRead("../src/libs/imgui/LICENSE.txt");
 
         // Open file and jump to specific line
         ImNotepadTextFileConfig file_cfg;
         file_cfg.CursorLineIdx = 431;
-        ImNotepad::TextFileRead("../../src/libs/imgui/imgui_draw.cpp", &file_cfg);
+        ImNotepad::TextFileRead("../src/libs/imgui/imgui_draw.cpp", &file_cfg);
     }
 
     while(!glfwWindowShouldClose(window))
