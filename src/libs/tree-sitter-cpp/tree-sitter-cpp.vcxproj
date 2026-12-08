@@ -90,8 +90,8 @@
       <AdditionalLibraryDirectories>%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
     <PostBuildEvent>
-      <Command>if not exist "$(SolutionDir)bin\$(Configuration)\resources\grammars" mkdir "$(SolutionDir)bin\$(Configuration)\resources\grammars"
-copy "$(SolutionDir)libs\$(ProjectName)\$(Configuration)\$(ProjectName).dll" "$(SolutionDir)bin\$(Configuration)\resources\grammars\cpp.dll"</Command>
+      <Command>if not exist "$(SolutionDir)bin\resources\grammars" mkdir "$(SolutionDir)bin\resources\grammars"
+copy "$(SolutionDir)libs\$(ProjectName)\$(Configuration)\$(ProjectName).dll" "$(SolutionDir)bin\resources\grammars\cpp.dll"</Command>
     </PostBuildEvent>
     <ProjectReference>
       <LinkLibraryDependencies>false</LinkLibraryDependencies>
@@ -144,8 +144,8 @@ copy "$(SolutionDir)libs\$(ProjectName)\$(Configuration)\$(ProjectName).dll" "$(
       <AdditionalOptions>%(AdditionalOptions) /machine:x64</AdditionalOptions>
     </Lib>
     <PostBuildEvent>
-      <Command>if not exist "$(SolutionDir)bin\$(Configuration)\resources\grammars" mkdir "$(SolutionDir)bin\$(Configuration)\resources\grammars"
-copy "$(SolutionDir)libs\$(ProjectName)\$(Configuration)\$(ProjectName).dll" "$(SolutionDir)bin\$(Configuration)\resources\grammars\cpp.dll"</Command>
+      <Command>if not exist "$(SolutionDir)bin\resources\grammars" mkdir "$(SolutionDir)bin\resources\grammars"
+copy "$(SolutionDir)libs\$(ProjectName)\$(Configuration)\$(ProjectName).dll" "$(SolutionDir)bin\resources\grammars\cpp.dll"</Command>
     </PostBuildEvent>
     <ProjectReference>
       <LinkLibraryDependencies>false</LinkLibraryDependencies>
