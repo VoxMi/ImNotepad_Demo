@@ -59,6 +59,9 @@ INCLUDE := $(foreach d, $(call rdir, $(SRCDIR)), $(addprefix -I./, $d))
 SRCS := $(call rwildcard, $(SRCDIR),*.c *.cpp *.s)
 SRCS := $(filter-out $(SRCDIR)/libs/tree-sitter/%, $(SRCS))
 SRCS := $(filter-out $(SRCDIR)/libs/tree-sitter-cpp/%, $(SRCS))
+SRCS := $(filter-out $(SRCDIR)/libs/tree-sitter-daslang/%, $(SRCS))
+SRCS := $(filter-out $(SRCDIR)/libs/tree-sitter-glsl/%, $(SRCS))
+
 # List of the associated object files for sources
 OBJS =	$(patsubst $(SRCDIR)/%.c, $(BUILDDIR)/%.o, $(filter %.c,$(SRCS))) \
 		$(patsubst $(SRCDIR)/%.cpp, $(BUILDDIR)/%.o, $(filter %.cpp,$(SRCS))) \
@@ -68,7 +71,7 @@ OBJS =	$(patsubst $(SRCDIR)/%.c, $(BUILDDIR)/%.o, $(filter %.c,$(SRCS))) \
 DEPS := $(OBJS:.o=.d)
 
 # Default action
-all: makedir tree-sitter tree-sitter-cpp $(TARGET)
+all: makedir tree-sitter tree-sitter-cpp tree-sitter-daslang tree-sitter-glsl $(TARGET)
 
 # Specify how to compile the target
 $(TARGET): $(OBJS)
@@ -87,6 +90,9 @@ $(BUILDDIR)/%.o: $(SRCDIR)/%.cpp
 	@echo [CXX]: $<
 	@$(CXX) $(CXXFLAGS) $(DEFS) $(INCLUDE) -I./src $(ARCH_FLAGS) -c $< -o $@
 
+print:
+	@echo $(SRCS)
+
 # Create necessary directories
 makedir:
 	@"mkdir" -p $(TARGETDIR)
@@ -103,11 +109,23 @@ tree-sitter-cpp:
 	@"printf" "[CP]: "
 	@"cp" -fv ./$(BUILDDIR)/libs/tree-sitter-cpp/tree-sitter-cpp.so ./$(TARGETDIR)/resources/grammars/cpp.so
 
+# Build tree-sitter-daslang
+tree-sitter-daslang:
+	$(MAKE) -C src/libs/tree-sitter-daslang
+	@"printf" "[CP]: "
+	@"cp" -fv ./$(BUILDDIR)/libs/tree-sitter-daslang/tree-sitter-daslang.so ./$(TARGETDIR)/resources/grammars/daslang.so
+
+# Build tree-sitter-glsl
+tree-sitter-glsl:
+	$(MAKE) -C src/libs/tree-sitter-glsl
+	@"printf" "[CP]: "
+	@"cp" -fv ./$(BUILDDIR)/libs/tree-sitter-glsl/tree-sitter-glsl.so ./$(TARGETDIR)/resources/grammars/glsl.so
+
 # Remove binaries
 clean:
 	@"rm" -fr $(BUILDDIR)
 
-.PHONY: all makedir tree-sitter tree-sitter-cpp
+.PHONY: all makedir tree-sitter tree-sitter-cpp tree-sitter-daslang tree-sitter-glsl
 
 # Include dependency files
 -include $(DEPS)
