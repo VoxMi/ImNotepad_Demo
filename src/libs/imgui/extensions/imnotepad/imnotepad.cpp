@@ -126,9 +126,6 @@ ImNotepadStyle& ImNotepad::GetStyle()
 
 void ImNotepad::StyleColorsDefault(ImNotepadStyle* dst)
 {
-    ImNotepadStyle* style = dst ? dst : &ImNotepad::GetStyle();
-    ImVec4* colors = style->Colors;
-
     ImNotepad::StyleColorsOnedarkProVisualStudio(dst);
 }
 
@@ -209,7 +206,7 @@ static bool ImCharIsWordBoundary(char c)
     {
         memset(boundary_table, 0, sizeof(boundary_table));
         const char boundaries[] = " .,;%!(){}[]+-=*/:<>\"`|^~?@#'\\\r\n\t";
-        for(char b : boundaries)
+        for(int b : boundaries)
             boundary_table[b] = true;
         is_init = true;
     }
@@ -421,7 +418,6 @@ FredBuf::Range ImNotepadTextBuffer::GetWordBoundariesByByteIndex(size_t offset)
 void ImNotepadTextFile::SetCursorPosition(size_t line_idx, size_t column_idx, ImNotepadCursorAlignmentFlags alignment_flags)
 {
     ImNotepadContext& gn = *GImNotepad;
-    ImFont* font = gn.Style.FontText;
 
     column_idx = ImMax((size_t)1, column_idx);
     Cursor.LineIdx = ImClamp(line_idx, (size_t)1, Buffer.GetLineCount());
@@ -462,7 +458,6 @@ void ImNotepadTextFile::SetCursorPosition(size_t line_idx, size_t column_idx, Im
 void ImNotepadTextFile::SetCursorPositionByByteIdx(size_t byte_idx)
 {
     ImNotepadContext& gn = *GImNotepad;
-    ImFont* font = gn.Style.FontText;
 
     Cursor.ByteIdx = ImClamp(byte_idx, (size_t)0, Buffer.GetSize());
     Cursor.LineIdx = Buffer.GetLineIndexAt(Cursor.ByteIdx);
@@ -1077,7 +1072,7 @@ ImNotepadTextFile* ImNotepadFileSystem::TextFileRead(const char* file_name, ImNo
 
     memset(file_data, 0, st.st_size + sizeof(char));
 
-    if(ImFileRead(file_data, 1, st.st_size, file_handle) != st.st_size)
+    if(ImFileRead(file_data, 1, st.st_size, file_handle) != (ImU64)st.st_size)
     {
         ImFileClose(file_handle);
         IM_FREE(file_data);
@@ -1097,7 +1092,6 @@ ImNotepadTextFile* ImNotepadFileSystem::TextFileRead(const char* file_name, ImNo
         file->Config = *file_cfg;
 
     ImNotepadContext& gn = *GImNotepad;
-    ImFont* font = gn.Style.FontText;
     ImString& line_text = gn.TextBuffer;
 
     // Calculate the maximum content width based on the largest line.
@@ -1289,8 +1283,8 @@ void ImNotepadFileSystem::LoadLanguages()
 
         memset(query_highlights_file_data, 0, st.st_size + sizeof(char));
 
-        auto sz = ImFileRead(query_highlights_file_data, 1, st.st_size, file_handle);
-        if(sz != st.st_size)
+        ImU64 sz = ImFileRead(query_highlights_file_data, 1, st.st_size, file_handle);
+        if(sz != (ImU64)st.st_size)
         {
             ImFileClose(file_handle);
             IM_FREE(query_highlights_file_data);
@@ -1524,7 +1518,6 @@ void ImNotepad::UpdateMouseInputs(ImNotepadTextFile* file)
 {
     ImGuiIO& io = ImGui::GetIO();
     ImNotepadContext& gn = *GImNotepad;
-    ImFont* font = gn.Style.FontText;
 
     ImRect canvas_bb(file->ContentBB);
 
@@ -1541,7 +1534,6 @@ void ImNotepad::UpdateMouseInputs(ImNotepadTextFile* file)
         UpdateMouseWheel(file);
     }
 
-    bool is_ctrl_down = io.KeyCtrl;
     bool is_shift_down = io.KeyShift;
 
     bool is_left_clicked = ImGui::IsMouseClicked(ImGuiMouseButton_Left);
@@ -1834,16 +1826,11 @@ bool ImNotepad::UpdateKeyboardInputs(ImNotepadTextFile* file)
 {
     ImGuiIO& io = ImGui::GetIO();
     ImNotepadContext& gn = *GImNotepad;
-    ImNotepadSettings& settings = gn.Settings;
-
-    ImFont* font = gn.Style.FontText;
 
     ImString& text_buf = gn.TextBuffer;
     size_t column_shift_size = 1;
     bool go_to_prev_line = false;
     bool go_to_next_line = false;
-
-    ImNotepadCursorAlignmentFlags alignment_flags = ImNotepadCursorAlignmentFlags_None;
 
     size_t sel_start = ImMin(file->SelectionStart, file->SelectionEnd);
     size_t sel_end = ImMax(file->SelectionStart, file->SelectionEnd);
@@ -1957,9 +1944,6 @@ bool ImNotepad::UpdateKeyboardInputs(ImNotepadTextFile* file)
         if(result.success)
         {
             file->TreeSitter.TreeEdit(result.op_offset, result.old_len, result.new_len);
-
-            size_t sel_start = ImMin(result.sel_start, result.sel_end);
-            size_t sel_end = ImMax(result.sel_start, result.sel_end);
 
             file->SelectionStart = 0;
             file->SelectionEnd = 0;
@@ -2238,14 +2222,11 @@ bool ImNotepad::UpdateKeyboardInputs(ImNotepadTextFile* file)
 
             file->SelectionEnd = file->Cursor.ByteIdx;
             file->HasSelection = true;
-
-            alignment_flags = ImNotepadCursorAlignmentFlags_AlignLeftTop;
         }
         else if(is_ctrl_down)
         {
             file->Cursor.ByteIdx = 0;
             file->HasSelection = false;
-            alignment_flags = ImNotepadCursorAlignmentFlags_AlignLeftTop;
         }
         else
         {
@@ -2289,14 +2270,11 @@ bool ImNotepad::UpdateKeyboardInputs(ImNotepadTextFile* file)
 
             file->SelectionEnd = file->Cursor.ByteIdx;
             file->HasSelection = true;
-
-            alignment_flags = ImNotepadCursorAlignmentFlags_AlignRightBottom;
         }
         else if(is_ctrl_down)
         {
             file->Cursor.ByteIdx = file->Buffer.GetSize();
             file->HasSelection = false;
-            alignment_flags = ImNotepadCursorAlignmentFlags_AlignRightBottom;
         }
         else
         {
@@ -2330,7 +2308,6 @@ bool ImNotepad::UpdateKeyboardInputs(ImNotepadTextFile* file)
         size_t byte_idx_cur = file->Cursor.ByteIdx - line_range_cur.first;
 
         FredBuf::Range line_range_new = file->Buffer.GetLineRange(line_idx_new);
-        size_t line_len_new = line_range_new.last - line_range_new.first;
 
         if(line_range_new.first + byte_idx_cur < line_range_new.last)
             file->Cursor.ByteIdx = line_range_new.first + byte_idx_cur;
@@ -2379,7 +2356,6 @@ bool ImNotepad::UpdateKeyboardInputs(ImNotepadTextFile* file)
         size_t line_idx_new = file->Cursor.LineIdx + lines_per_page <= file->Buffer.GetLineCount() ? file->Cursor.LineIdx + lines_per_page : file->Buffer.GetLineCount();
         FredBuf::Range line_range_new = file->Buffer.GetLineRange(line_idx_new);
 
-        size_t line_len_new = line_range_new.last - line_range_new.first;
         if(line_range_new.first + byte_idx_cur < line_range_new.last)
             file->Cursor.ByteIdx = line_range_new.first + byte_idx_cur;
         else
@@ -2702,7 +2678,6 @@ bool ImNotepad::UpdateKeyboardInputs(ImNotepadTextFile* file)
 
 void ImNotepad::UpdateSyntaxHighlighting(ImNotepadTextFile* file)
 {
-    ImNotepadContext& gn = *GImNotepad;
     ImNotepadStyle& style = GImNotepad->Style;
     ImNotepadTreeSitter& ts = file->TreeSitter;
 
@@ -2845,12 +2820,12 @@ void ImNotepad::UpdateSyntaxHighlighting(ImNotepadTextFile* file)
     // A linear pass ensures that the resulting array is perfectly sorted by StartByte without using ImQsort.
     int span_count = 0;
     int i = 0;
-    while(i < query_len)
+    while(i < (int)query_len)
     {
-        while(i < query_len && colors[i] == 0)
+        while(i < (int)query_len && colors[i] == 0)
             i++;
 
-        if(i >= query_len)
+        if(i >= (int)query_len)
             break;
 
         ImU32 color = colors[i];
@@ -2858,7 +2833,7 @@ void ImNotepad::UpdateSyntaxHighlighting(ImNotepadTextFile* file)
         int start = i;
         i++;
 
-        while(i < query_len && colors[i] == color && names[i] == name)
+        while(i < (int)query_len && colors[i] == color && names[i] == name)
             i++;
 
         ts.Highlights.Data[span_count].Name = name;
@@ -3001,9 +2976,6 @@ void ImNotepad::RenderLine(ImNotepadTextFile* file, size_t line_idx, int& highli
 {
     ImNotepadContext& gn = *GImNotepad;
     ImNotepadSettings& settings = gn.Settings;
-
-    ImFont* font = gn.Style.FontText;
-    float font_size = gn.Style.FontTextSize;
 
     ImDrawList* draw_list = ImGui::GetWindowDrawList();
 
@@ -3195,7 +3167,6 @@ void ImNotepad::RenderGutter(ImNotepadTextFile* file)
 void ImNotepad::RenderContent(ImNotepadTextFile* file)
 {
     ImNotepadContext& gn = *GImNotepad;
-    ImNotepadSettings& settings = gn.Settings;
 
     gn.TokenScopeInspector.HasCapture = false;
 
@@ -3644,7 +3615,6 @@ void ImNotepad::RenderFileContent(ImNotepadTextFile* file)
     ImGuiContext& g = *GImGui;
 
     ImNotepadContext& gn = *GImNotepad;
-    ImFont* font = gn.Style.FontText;
     ImNotepadSettings& settings = gn.Settings;
 
     // The root window name must be unique otherwise ImGui will lose its dock state.

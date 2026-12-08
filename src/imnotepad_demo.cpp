@@ -13,10 +13,11 @@ static ImNotepadTextFile* GLastActiveFile = nullptr;
 
 static void ImNotepadNewFile(const char* file_name = nullptr)
 {
+    char buf[32];
+
     if(file_name == nullptr)
     {
-        static int untitled_count = 1;
-        char buf[32];
+        static int untitled_count = 1;        
         snprintf(buf, sizeof(buf), "Untitled-%d", untitled_count++);
         file_name = buf;
     }

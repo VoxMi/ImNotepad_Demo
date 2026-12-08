@@ -586,7 +586,6 @@ void ImFileTree::RenderDir(ImFileTreeDirEntry* dir_entry)
     ImGuiContext& g = *GImGui;
     ImFileTreeContext& gft = *GImFileTree;
 
-    bool is_double_click = g.IO.MouseClickedCount[0] >= 2;
     bool has_modifiers = g.IO.KeyCtrl || g.IO.KeyShift;
 
     if(dir_entry->NameIndex == ImStringPool::INVALID_IDX || dir_entry->PathIndex == ImStringPool::INVALID_IDX)
@@ -709,7 +708,6 @@ void ImFileTree::RenderDir(ImFileTreeDirEntry* dir_entry)
             }
 
             const ImGuiPayload* payload = ImGui::GetDragDropPayload();
-            const int* payload_items = (int*)payload->Data;
             const int payload_count = payload->DataSize / (int)sizeof(int);
             if(payload_count != 0)
             {
@@ -1000,7 +998,6 @@ void ImFileTree::RenderFile(ImFileTreeFileDesc* file_desc)
             }
 
             const ImGuiPayload* payload = ImGui::GetDragDropPayload();
-            const int* payload_items = (int*)payload->Data;
             const int payload_count = payload->DataSize / (int)sizeof(int);
             if(payload_count != 0)
             {
@@ -1375,7 +1372,6 @@ void ImFileTree::Render(float scan_dir_period)
                     if(is_dir)
                     {
                         fs_get_unique_name_for_existing_path(src_path_name, dst_path, dst_path_name, IM_COUNTOF(dst_path_name), true);
-
                         if(dst_path_name[0] != '\0' && fs_dir_copy(src_path_name, dst_path_name) == 0)
                         {
                             if(gft.ActionQueue.IsActionCut)
@@ -1384,9 +1380,7 @@ void ImFileTree::Render(float scan_dir_period)
                     }
                     else
                     {
-                        const char* src_base_name = path_get_base_name_no_alloc(src_path_name);
                         fs_get_unique_name_for_existing_path(src_path_name, dst_path, dst_path_name, IM_COUNTOF(dst_path_name), false);
-
                         if(dst_path_name[0] != '\0' && fs_file_copy(src_path_name, dst_path_name) == 0)
                         {
                             if(gft.ActionQueue.IsActionCut)

@@ -406,9 +406,6 @@ namespace FredBuf
         explicit ReferenceSnapshot(const Tree* tree)                            : root(tree->root), meta(tree->meta), buffers(&tree->buffers) {}
         explicit ReferenceSnapshot(const Tree* tree, const RedBlackTree& dt)    : root(dt), meta(tree->meta), buffers(&tree->buffers) { meta.compute_from(dt);}
 
-        ReferenceSnapshot(const ReferenceSnapshot& other)                       : root(other.root), meta(other.meta), buffers(other.buffers) {}
-        ReferenceSnapshot& operator=(const ReferenceSnapshot& other)            { root = other.root; meta = other.meta; buffers = other.buffers; }
-
         // Queries.
         void                get_line_content(String* buf, size_t line) const;
         size_t              line_at(size_t offset) const;

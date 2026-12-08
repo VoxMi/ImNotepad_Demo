@@ -47,7 +47,6 @@ int main(int argc, char* argv[])
             return EXIT_FAILURE;
 
         // Select GL version + let the backend select a GLSL version
-        const char* glsl_version = nullptr;
 #if defined(IMGUI_IMPL_OPENGL_ES2)
         // GL ES 2.0 + GLSL 100 (WebGL 1.0)
         glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 2);
