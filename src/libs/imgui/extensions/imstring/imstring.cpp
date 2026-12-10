@@ -715,7 +715,9 @@ int ImStringPool::insert(const char* key)
         grow(Capacity * 2);
 
     idx = Strings.Size;
-    ImVectorPushBack(Strings, key);
+    Strings.reserve(Strings.Size + 1);
+    IM_PLACEMENT_NEW(&Strings.Data[Strings.Size]) ImString(key);
+    Strings.Size += 1;
 
     uint32_t hash = Hash::fnv1a_32(key);
     int slot = hash & (Capacity - 1);

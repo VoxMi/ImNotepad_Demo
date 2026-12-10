@@ -161,13 +161,11 @@ struct ImString
 inline bool operator==(const ImString& a, const ImString& b)    { return a.size() == b.size() && memcmp(a.data(), b.data(), a.size()) == 0; }
 inline bool operator!=(const ImString& a, const ImString& b)    { return !(a == b); }
 
-template <typename T, typename U>
-inline void ImVectorPushBack(ImVector<T>& vec, U&& elem)
-{
-    vec.reserve(vec.Size + 1);
-    IM_PLACEMENT_NEW(&vec.Data[vec.Size]) T(elem);
-    vec.Size += 1;
-}
+inline bool operator==(const ImString& a, const char* b)        { if(b == nullptr) return a.empty(); return memcmp(a.data(), b, a.size()) == 0 && b[a.size()] == '\0'; }
+inline bool operator!=(const ImString& a, const char* b)        { return !(a == b); }
+
+inline bool operator==(const char* a, const ImString& b)        { return b == a; }
+inline bool operator!=(const char* a, const ImString& b)        { return !(b == a); }
 
 //-----------------------------------------------------------------------------
 // [SECTION] ImStringView: a lightweight, non-owning string view (pointer + size)
@@ -197,6 +195,21 @@ struct ImStringView
         return ImStringView(DataPtr + offset, count);
     }
 };
+
+inline bool operator==(const ImStringView& a, const ImStringView& b)    { return a.size() == b.size() && memcmp(a.data(), b.data(), a.size()) == 0; }
+inline bool operator!=(const ImStringView& a, const ImStringView& b)    { return !(a == b); }
+
+inline bool operator==(const ImStringView& a, const char* b)            { if(b == nullptr) return a.empty(); return memcmp(a.data(), b, a.size()) == 0 && b[a.size()] == '\0'; }
+inline bool operator!=(const ImStringView& a, const char* b)            { return !(a == b); }
+
+inline bool operator==(const char* a, const ImStringView& b)            { return b == a; }
+inline bool operator!=(const char* a, const ImStringView& b)            { return !(b == a); }
+
+inline bool operator==(const ImString& a, const ImStringView& b)        { return a.size() == b.size() && memcmp(a.data(), b.data(), a.size()) == 0; }
+inline bool operator!=(const ImString& a, const ImStringView& b)        { return !(a == b); }
+
+inline bool operator==(const ImStringView& a, const ImString& b)        { return b == a; }
+inline bool operator!=(const ImStringView& a, const ImString& b)        { return !(b == a); }
 
 //-----------------------------------------------------------------------------
 // [SECTION] A minimalist string interning pool.

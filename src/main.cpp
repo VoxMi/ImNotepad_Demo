@@ -69,7 +69,8 @@ int main(int argc, char* argv[])
         //glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);  // 3.2+ only
         //glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);            // 3.0+ only
 #endif
-
+		glfwWindowHint(GLFW_SAMPLES, 4);
+		
         // Create window with graphics context
         window = glfwCreateWindow(window_width, window_height, window_title, NULL, NULL);
         if(window == nullptr)
@@ -83,10 +84,6 @@ int main(int argc, char* argv[])
 
         glfwMakeContextCurrent(window);
         glfwSwapInterval(vsync_enable);
-
-        // Global deth setting
-        glEnable(GL_DEPTH_TEST);
-        glDepthFunc(GL_LESS);
     }
 
     // ImGui initialization
